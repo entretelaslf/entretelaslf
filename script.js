@@ -9,10 +9,10 @@ const money=value=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS
 const whatsapp='https://wa.me/543416158838';
 let products=[],categories=[],activeCategory=null,cart=[];
 let supabase=null;
+let db=null;
 if(window.supabase?.createClient && window.SUPABASE_URL?.startsWith('http') && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes('PEGAR_')){
-  supabase=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
 }
-
 function categoryName(slug){return categories.find(c=>c.slug===slug)?.name || ({'indumentaria':'Indumentaria','tazas-y-bebidas':'Tazas y bebidas','escolar-y-jardin':'Escolar y jardín','deportes':'Deportes','accesorios':'Accesorios','hogar-y-regalos':'Hogar y regalos','impresion-3d':'Impresión 3D'}[slug]||'Productos');}
 function productCategory(p){return p.categories?.slug || categories.find(c=>c.id===p.category_id)?.slug || '';}
 function safeText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -32,8 +32,8 @@ async function loadCatalog(){
   if(!supabase){renderCatalog();return;}
   $('catalogStatus').textContent='Cargando productos…';
   const [cr,pr]=await Promise.all([
-    supabase.from('categories').select('*').eq('active',true).order('sort_order'),
-    supabase.from('products').select('*, categories(name,slug)').eq('active',true).order('sort_order')
+    db.from('categories').select('*').eq('active',true).order('sort_order'),
+    db.from('products').select('*, categories(name,slug)').eq('active',true).order('sort_order')
   ]);
  if(cr.error||pr.error){
   $('catalogStatus').textContent='Error: '+(cr.error?.message||pr.error?.message||'Error desconocido');
