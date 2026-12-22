@@ -9,7 +9,6 @@ const $=id=>document.getElementById(id);
 const money=value=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(value)||0);
 const whatsapp='https://wa.me/543416158838';
 let products=[],categories=[],activeCategory=null,cart=[];
-let supabase=null;
 let db=null;
 if(window.supabase?.createClient && window.SUPABASE_URL?.startsWith('http') && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes('PEGAR_')){
   db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
