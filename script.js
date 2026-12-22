@@ -30,7 +30,6 @@ function renderCatalog(){
 async function loadCatalog(){
   if(!supabase){renderCatalog();return;}
   $('catalogStatus').textContent='Cargando productos…';
-  alert('SCRIPT FUNCIONA');
   $('catalogStatus').textContent='Conectando con Supabase...';
   const [cr,pr]=await Promise.all([
     db.from('categories').select('*').eq('active',true).order('sort_order'),
