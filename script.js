@@ -8,9 +8,9 @@ const $=id=>document.getElementById(id);
 const money=value=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(value)||0);
 const whatsapp='https://wa.me/543416158838';
 let products=[],categories=[],activeCategory=null,cart=[];
-let supabase=null;
+let db=null;
 if(window.supabase?.createClient && window.SUPABASE_URL?.startsWith('http') && window.SUPABASE_ANON_KEY && !window.SUPABASE_ANON_KEY.includes('PEGAR_')){
-  supabase=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+  db=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
 }
 
 function categoryName(slug){return categories.find(c=>c.slug===slug)?.name || ({'indumentaria':'Indumentaria','tazas-y-bebidas':'Tazas y bebidas','escolar-y-jardin':'Escolar y jardín','deportes':'Deportes','accesorios':'Accesorios','hogar-y-regalos':'Hogar y regalos','impresion-3d':'Impresión 3D'}[slug]||'Productos');}
@@ -22,18 +22,18 @@ function renderCatalog(){
   const list=filteredProducts();
   $('catalogTitle').innerHTML=activeCategory?`${safeText(categoryName(activeCategory))} <em>— catálogo</em>`:'Nuestros <em>productos</em>';
   $('catalogBack').hidden=!activeCategory;
-  if(!supabase){$('catalogStatus').textContent='El catálogo se activará cuando conectemos la tienda con Supabase.';grid.innerHTML='<div class="catalog-empty"><span>✳</span><h3>Muy pronto vas a encontrar acá nuestros productos</h3><p>Estamos preparando el catálogo para que puedas ver fotos, precios y opciones antes de comprar.</p></div>';return;}
+  if(!db){$('catalogStatus').textContent='El catálogo se activará cuando conectemos la tienda con Supabase.';grid.innerHTML='<div class="catalog-empty"><span>✳</span><h3>Muy pronto vas a encontrar acá nuestros productos</h3><p>Estamos preparando el catálogo para que puedas ver fotos, precios y opciones antes de comprar.</p></div>';return;}
   if(!list.length){$('catalogStatus').textContent=activeCategory?'Todavía no hay productos publicados en esta categoría.':'Todavía no hay productos publicados.';grid.innerHTML='<div class="catalog-empty"><span>✳</span><h3>Estamos preparando esta selección</h3><p>Pronto vas a poder ver los productos disponibles acá.</p></div>';return;}
   $('catalogStatus').textContent=`${list.length} ${list.length===1?'producto':'productos'}`;
   grid.innerHTML=list.map(p=>`<article class="product-card"><button class="product-open" data-product="${safeText(p.id)}" type="button"><div class="product-photo">${p.image_url?`<img src="${safeText(p.image_url)}" alt="${safeText(p.name)}" loading="lazy">`:'<span>ENTRETELAS L.F.</span>'}</div><div class="product-info"><small>${safeText(categoryName(productCategory(p)))}</small><h3>${safeText(p.name)}</h3><strong>${p.price!=null?money(p.price):safeText(p.price_label||'Consultar precio')}</strong></div></button><button class="quick-add" data-product="${safeText(p.id)}" type="button">Ver producto +</button></article>`).join('');
   grid.querySelectorAll('[data-product]').forEach(b=>b.addEventListener('click',()=>openProduct(b.dataset.product)));
 }
 async function loadCatalog(){
-  if(!supabase){renderCatalog();return;}
+  if(!db){renderCatalog();return;}
   $('catalogStatus').textContent='Cargando productos…';
   const [cr,pr]=await Promise.all([
-    supabase.from('categories').select('*').eq('active',true).order('sort_order'),
-    supabase.from('products').select('*, categories(name,slug)').eq('active',true).order('sort_order')
+    db.from('categories').select('*').eq('active',true).order('sort_order'),
+    db.from('products').select('*, categories(name,slug)').eq('active',true).order('sort_order')
   ]);
   if(cr.error||pr.error){$('catalogStatus').textContent='No pudimos cargar el catálogo. Revisaremos la conexión al configurar Supabase.';console.error(cr.error,pr.error);return;}
   categories=cr.data||[];products=pr.data||[];renderCatalog();
